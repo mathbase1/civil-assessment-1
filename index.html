@@ -7,18 +7,42 @@
 <style>
   :root{
     --ink:#0f172a; --muted:#6b7280; --accent:#2563eb; --bg:#ffffff; --border:#e5e7eb; --tabh:56px;
-    --redbg:#fee2e2; --redfg:#7f1d1d; --orbg:#ffedd5; --orfg:#7c2d12; --grbg:#dcfce7; --grfg:#065f46;
-  }
-  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
-    font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,"Helvetica Neue",Arial,"Noto Sans",sans-serif;}
-  header{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border)}
-  main{max-width:1040px;margin:1.2rem auto;padding:0 1rem 5rem}
+    --tabGood:#10b981; --tabMid:#fbbf24; --tabBad:#ef4444;
 
+    --redbg:#fee2e2; --redfg:#7f1d1d;
+    --orbg:#ffedd5; --orfg:#7c2d12;
+    --grbg:#dcfce7; --grfg:#065f46;
+  }
+
+  /* Disable highlight/drag selection (best-effort) */
+  html,body{
+    margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+    -webkit-user-select:none; user-select:none;
+    -webkit-touch-callout:none;
+  }
+  /* Allow selection inside inputs only */
+  input, textarea, select{
+    -webkit-user-select:text; user-select:text;
+  }
+
+  header{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border)}
+  main{max-width:1040px;margin:1.2rem auto 4rem;padding:0 1rem}
+
+  /* tabs */
   .bar{display:flex;gap:.5rem;align-items:center;overflow:auto hidden;white-space:nowrap;height:var(--tabh);padding:.65rem .75rem}
   .bar button{appearance:none;border:1px solid var(--border);background:#fff;color:#0f172a;
-    border-radius:999px;padding:.45rem 1rem;cursor:pointer;font-weight:700;transition:.15s;flex:0 0 auto}
+    border-radius:999px;padding:.45rem .9rem;cursor:pointer;font-weight:700;transition:.15s;flex:0 0 auto}
   .bar button:hover{border-color:#c7d2fe}
   .bar button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  /* colouring after marking */
+  .bar button.good{background:var(--tabGood);color:#083344;border-color:var(--tabGood)}
+  .bar button.mid{background:var(--tabMid);color:#291800;border-color:var(--tabMid)}
+  .bar button.bad{background:var(--tabBad);color:#fff;border-color:var(--tabBad)}
+  /* keep colours even when active */
+  .bar button.good.active{background:var(--tabGood);border-color:var(--tabGood);color:#083344}
+  .bar button.mid.active{background:var(--tabMid);border-color:var(--tabMid);color:#291800}
+  .bar button.bad.active{background:var(--tabBad);border-color:var(--tabBad);color:#fff}
 
   section.page{display:none;animation:fade .15s ease-out}
   section.page.active{display:block}
@@ -26,28 +50,35 @@
 
   .qpanel{border:1px solid var(--border);border-radius:.8rem;overflow:hidden;margin-top:.9rem;box-shadow:0 1px 0 rgba(0,0,0,.03)}
   .qhead{padding:.85rem 1rem;border-bottom:1px solid var(--border);background:linear-gradient(180deg,#fbfdff,#f8fafc);
-    display:flex;align-items:center;justify-content:space-between}
+    display:flex;align-items:center;justify-content:space-between;gap:1rem}
   .qhead h3{margin:.15rem 0;font-size:1.05rem}
   .qbody{padding:1.05rem 1rem; position:relative;}
   .badge{display:inline-block;margin-left:.5rem;padding:.05rem .45rem;border:1px solid var(--border);border-radius:6px;background:#eef2ff}
-  .nc-tag{font-weight:800;color:#15803d;text-transform:uppercase;letter-spacing:.02em}
+  .nc-tag{font-weight:800;color:#15803d;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}
   .muted{color:var(--muted)}
   .actions{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
   .primary{background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:.45rem;padding:.55rem 1rem;cursor:pointer}
   .smallbtn{border:1px solid var(--border);background:#fff;border-radius:.45rem;padding:.45rem .7rem;cursor:pointer;font-weight:700}
 
-  input[type="text"], input[type="number"], select{padding:.4rem .5rem;border:1px solid var(--border);
-    border-radius:.4rem;min-width:64px}
-  input::placeholder{color:#9aa3b2}
+  input[type="text"], input[type="number"], select, textarea{
+    padding:.4rem .5rem;border:1px solid var(--border);border-radius:.4rem;min-width:64px
+  }
+  input[type="number"]{appearance:textfield}
+  input[type="number"]::-webkit-outer-spin-button,input[type="number"]::-webkit-inner-spin-button{appearance:none;margin:0}
+
   table{border-collapse:collapse;width:100%}
   th,td{border:1px solid var(--border);padding:.5rem .55rem;text-align:left;vertical-align:middle}
   th{background:#f3f4f6}
+
   .svgwrap{display:flex;justify-content:center;align-items:center;margin:.75rem 0}
   svg{max-width:100%;height:auto}
   svg text{user-select:none}
 
   .imgwrap{display:flex;justify-content:center;margin:.75rem 0}
-  .imgwrap img{max-width:100%;height:auto;border:1px solid var(--border);border-radius:.6rem;background:#fff}
+  .imgwrap img{
+    max-width:100%;height:auto;border:1px solid var(--border);border-radius:.6rem;background:#fff;
+    -webkit-user-drag:none; user-drag:none;
+  }
 
   /* timer pill */
   #timerPill{position:fixed;right:12px;top:8px;background:#0f172a;color:#fff;border-radius:999px;
@@ -70,7 +101,7 @@
   .modal .radio{display:flex;gap:.4rem;align-items:center}
   .modal input[type="number"]{width:120px}
 
-  /* formula sheet tab */
+  /* formula sheet button/modal */
   .fs-open{position:absolute;top:.5rem;right:.6rem;border:1px solid var(--border);background:#f8fafc;
     border-radius:.45rem;padding:.3rem .6rem;font-weight:700;cursor:pointer}
   #fsModal .panel{width:min(980px,96vw)}
@@ -82,8 +113,25 @@
   .fs-hr{border:none;border-top:1px solid var(--border);margin:.7rem 0}
   .pill{display:inline-block;padding:.08rem .45rem;border:1px solid var(--border);border-radius:999px;background:#f8fafc;font-weight:700}
   .mathblock{display:block;margin:.25rem 0}
+
+  /* SMART Targets box */
+  #smartWrap{
+    display:none;
+    border:1px solid var(--border);
+    border-radius:.6rem;
+    padding:1rem;
+    background:#f8fafc;
+    margin-top:1rem;
+  }
+  #smartBox{
+    width:100%;
+    min-height:220px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
+  }
+  #copyBtn{margin-top:.5rem}
 </style>
 </head>
+
 <body>
 <header>
   <div class="bar" id="tabbar" role="tablist" aria-label="Quick navigation">
@@ -110,7 +158,7 @@
   <section id="q1" class="page active" role="tabpanel">
     <div class="qpanel">
       <div class="qhead">
-        <h3>Accuracy & bounds — Stress in a steel tie <span class="badge">[4 marks]</span></h3>
+        <h3>Accuracy &amp; bounds — Stress in a steel tie <span class="badge">[4 marks]</span></h3>
         <span class="nc-tag">CALCULATOR</span>
       </div>
       <div class="qbody">
@@ -126,8 +174,8 @@
           (use <i>F</i> in <b>N</b> and <i>A</i> in <b>mm²</b>).
         </p>
 
-        <p><b>(a)</b> Highest possible stress (2 dp): <input id="q1high" size="10"> MPa</p>
-        <p><b>(b)</b> Lowest possible stress (2 dp): <input id="q1low" size="10"> MPa</p>
+        <p><b>(a)</b> Highest possible stress (2 dp): <input id="q1high" size="10" autocomplete="off"> MPa</p>
+        <p><b>(b)</b> Lowest possible stress (2 dp): <input id="q1low" size="10" autocomplete="off"> MPa</p>
       </div>
     </div>
   </section>
@@ -143,13 +191,13 @@
         <button type="button" class="fs-open" aria-controls="fsModal">Formula sheet</button>
 
         <p><b>(a)</b> A micro-volume computation yields <b>459,017,690 mm³</b>. Convert to <b>m³</b> (give to <b>6 dp</b>).</p>
-        <p><input id="q2a" size="14"> m³</p>
+        <p><input id="q2a" size="14" autocomplete="off"> m³</p>
 
         <p><b>(b)</b> A base plate area is marked as <b>1104 cm²</b>. Convert to <b>mm²</b> (exact).</p>
-        <p><input id="q2b" size="14"> mm²</p>
+        <p><input id="q2b" size="14" autocomplete="off"> mm²</p>
 
         <p><b>(c)</b> A gasket has area <b>1.50 in²</b>. Convert to <b>mm²</b> (give to <b>2 dp</b>). Use <b>1 in = 25.4 mm</b>.</p>
-        <p><input id="q2c" size="14"> mm²</p>
+        <p><input id="q2c" size="14" autocomplete="off"> mm²</p>
       </div>
     </div>
   </section>
@@ -166,7 +214,7 @@
         <p>A truck covers <b>46.348 km</b> in <b>93.763 min</b>.</p>
         <p>Round <b>both</b> values to the nearest whole number, then estimate the speed in <b>km/h</b>.</p>
         <p>Give your estimate to <b>2 dp</b>.</p>
-        <p><input id="q3a" size="10"> km/h</p>
+        <p><input id="q3a" size="10" autocomplete="off"> km/h</p>
       </div>
     </div>
   </section>
@@ -181,8 +229,8 @@
       <div class="qbody">
         <button type="button" class="fs-open" aria-controls="fsModal">Formula sheet</button>
         <p>A circular pipe has outside diameter <b>2380 mm</b> and wall thickness <b>171 mm</b>. Use <b>π = 3.142</b>.</p>
-        <p><b>(a)</b> Find the inner diameter <b>D<sub>i</sub></b> (mm). <input id="q4a" size="10"> mm</p>
-        <p><b>(b)</b> Find the cross-sectional area of steel (the annulus) in <b>m²</b> to <b>2 dp</b>. <input id="q4b" size="10"> m²</p>
+        <p><b>(a)</b> Find the inner diameter <b>D<sub>i</sub></b> (mm). <input id="q4a" size="10" autocomplete="off"> mm</p>
+        <p><b>(b)</b> Find the cross-sectional area of steel (the annulus) in <b>m²</b> to <b>2 dp</b>. <input id="q4b" size="10" autocomplete="off"> m²</p>
         <div class="svgwrap">
           <svg viewBox="0 0 320 220" width="340" height="220" aria-hidden="true">
             <circle cx="160" cy="110" r="78" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
@@ -207,7 +255,7 @@
         <button type="button" class="fs-open" aria-controls="fsModal">Formula sheet</button>
         <p>A team with <b>6</b> excavators removes <b>5148.08 m³</b> in <b>8.79 h</b>.</p>
         <p>How long would <b>8</b> excavators take to remove <b>3157.47 m³</b> at the same per-machine productivity?</p>
-        <p>Time = <input id="q5a" size="10"> h (to <b>2 dp</b>)</p>
+        <p>Time = <input id="q5a" size="10" autocomplete="off"> h (to <b>2 dp</b>)</p>
       </div>
     </div>
   </section>
@@ -223,7 +271,7 @@
         <button type="button" class="fs-open" aria-controls="fsModal">Formula sheet</button>
         <p>An aggregate stockpile is shaped like a cone with base diameter <b>16.25 m</b> and height <b>4.79 m</b>.</p>
         <p>Estimate the volume in <b>m³</b> using <b>π = 3.142</b>. Give your answer to <b>2 dp</b>.</p>
-        <p>Volume = <input id="q6a" size="10"> m³</p>
+        <p>Volume = <input id="q6a" size="10" autocomplete="off"> m³</p>
         <div class="svgwrap">
           <svg viewBox="0 0 360 230" width="360" height="230" aria-hidden="true">
             <path d="M80,195 L180,30 L280,195 Z" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
@@ -237,7 +285,7 @@
     </div>
   </section>
 
-  <!-- Q7 (use provided image, NO TABLE) -->
+  <!-- Q7 -->
   <section id="q7" class="page" role="tabpanel">
     <div class="qpanel">
       <div class="qhead">
@@ -248,13 +296,14 @@
         <button type="button" class="fs-open" aria-controls="fsModal">Formula sheet</button>
 
         <div class="imgwrap">
-          <img alt="Q7.png" src="https://github.com/mathbase1/civil-assessment-1/blob/main/Q7.png?raw=true" data-hpc="true" class="Box-sc-62in7e-0 eLrlvS">
+          <img alt="Q7.png" draggable="false"
+               src="https://github.com/mathbase1/civil-assessment-1/blob/main/Q7.png?raw=true">
         </div>
 
         <p>Depth readings (m) are taken at equal intervals across a width of <b>24 m</b> (see diagram).</p>
-        <p><b>(a)</b> Step width <b>h</b> (m): <input id="q7h" size="6"></p>
+        <p><b>(a)</b> Step width <b>h</b> (m): <input id="q7h" size="6" autocomplete="off"></p>
         <p><b>(b)</b> Use the trapezoidal rule to estimate the cross-sectional area (m²) to <b>2 dp</b>:</p>
-        <p>Area = <input id="q7a" size="10"> m²</p>
+        <p>Area = <input id="q7a" size="10" autocomplete="off"> m²</p>
       </div>
     </div>
   </section>
@@ -271,7 +320,7 @@
         <p>A trench is <b>3.51 m</b> wide and <b>3.24 m</b> deep.</p>
         <p><b>(a)</b> Find the strut length (hypotenuse) to <b>2 dp</b>.<br>
            <b>(b)</b> Find angle <b>θ</b> at the bottom-left corner to the <b>nearest degree</b>.</p>
-        <p>Strut = <input id="q8len" size="10"> m &nbsp;&nbsp; θ = <input id="q8ang" size="6"> °</p>
+        <p>Strut = <input id="q8len" size="10" autocomplete="off"> m &nbsp;&nbsp; θ = <input id="q8ang" size="6" autocomplete="off"> °</p>
         <div class="svgwrap">
           <svg viewBox="0 0 420 250" width="420" height="250" aria-hidden="true">
             <polygon points="70,210 350,210 350,50" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
@@ -287,7 +336,7 @@
     </div>
   </section>
 
-  <!-- Q9 (DRAW DIAGRAM) -->
+  <!-- Q9 -->
   <section id="q9" class="page" role="tabpanel">
     <div class="qpanel">
       <div class="qhead">
@@ -316,12 +365,12 @@
         <p>In triangle <b>ABC</b>, the angles are <b>B = 36.71°</b> and <b>C = 93.24°</b>. Side <b>b = 16.20 m</b>.</p>
         <p><b>(a)</b> Find angle <b>A</b> (to <b>2 dp</b>).<br>
            <b>(b)</b> Find side <b>a</b> (to <b>2 dp</b>).</p>
-        <p>A = <input id="q9a" size="10"> ° &nbsp;&nbsp; a = <input id="q9b" size="10"> m</p>
+        <p>A = <input id="q9a" size="10" autocomplete="off"> ° &nbsp;&nbsp; a = <input id="q9b" size="10" autocomplete="off"> m</p>
       </div>
     </div>
   </section>
 
-  <!-- Q10 (DRAW DIAGRAM) -->
+  <!-- Q10 -->
   <section id="q10" class="page" role="tabpanel">
     <div class="qpanel">
       <div class="qhead">
@@ -353,12 +402,12 @@
           <li><b>c = 3.57 mi</b></li>
         </ul>
         <p>Find the <b>area of ABC</b> to <b>2 dp</b>.</p>
-        <p>Area = <input id="q10a" size="10"> mi²</p>
+        <p>Area = <input id="q10a" size="10" autocomplete="off"> mi²</p>
       </div>
     </div>
   </section>
 
-  <!-- Q11 (use provided image) -->
+  <!-- Q11 -->
   <section id="q11" class="page" role="tabpanel">
     <div class="qpanel">
       <div class="qhead">
@@ -369,18 +418,19 @@
         <button type="button" class="fs-open" aria-controls="fsModal">Formula sheet</button>
 
         <div class="imgwrap">
-          <img alt="Q11.png" src="https://github.com/mathbase1/civil-assessment-1/blob/main/Q11.png?raw=true" data-hpc="true" class="Box-sc-62in7e-0 eLrlvS">
+          <img alt="Q11.png" draggable="false"
+               src="https://github.com/mathbase1/civil-assessment-1/blob/main/Q11.png?raw=true">
         </div>
 
         <p><b>ABCDE</b> is a square-based pyramid with base side <b>AB = 15 cm</b>.</p>
         <p><b>AE = BE = CE = DE = 12 cm</b>.</p>
         <p>Calculate the size of angle <b>DEB</b> to the <b>nearest degree</b>.</p>
-        <p>∠DEB = <input id="q11a" size="8"> °</p>
+        <p>∠DEB = <input id="q11a" size="8" autocomplete="off"> °</p>
       </div>
     </div>
   </section>
 
-  <!-- Q12 (use provided image) -->
+  <!-- Q12 -->
   <section id="q12" class="page" role="tabpanel">
     <div class="qpanel">
       <div class="qhead">
@@ -391,14 +441,15 @@
         <button type="button" class="fs-open" aria-controls="fsModal">Formula sheet</button>
 
         <div class="imgwrap">
-          <img alt="Q12.png" src="https://github.com/mathbase1/civil-assessment-1/blob/main/Q12.png?raw=true" data-hpc="true" class="Box-sc-62in7e-0 eLrlvS">
+          <img alt="Q12.png" draggable="false"
+               src="https://github.com/mathbase1/civil-assessment-1/blob/main/Q12.png?raw=true">
         </div>
 
         <p>From point <b>A</b> you walk <b>7 km due south</b>, then <b>15 km due east</b> to reach point <b>B</b>.</p>
         <p>Give all answers to <b>1 decimal place</b>.</p>
-        <p><b>(a)</b> Distance <b>AB</b>: <input id="q12a" size="10"> km</p>
-        <p><b>(b)</b> Bearing of <b>B from A</b>: <input id="q12b" size="10"> °</p>
-        <p><b>(c)</b> Bearing of <b>A from B</b>: <input id="q12c" size="10"> °</p>
+        <p><b>(a)</b> Distance <b>AB</b>: <input id="q12a" size="10" autocomplete="off"> km</p>
+        <p><b>(b)</b> Bearing of <b>B from A</b>: <input id="q12b" size="10" autocomplete="off"> °</p>
+        <p><b>(c)</b> Bearing of <b>A from B</b>: <input id="q12c" size="10" autocomplete="off"> °</p>
       </div>
     </div>
   </section>
@@ -406,36 +457,42 @@
   <!-- RESULTS -->
   <section id="results" class="page" role="tabpanel">
     <div class="qpanel">
-      <div class="qhead"><h3>Results</h3></div>
+      <div class="qhead"><h3>Results & SMART Targets</h3></div>
       <div class="qbody">
         <div class="actions" style="margin-bottom:.8rem">
-          <button class="primary" id="markAllBtn">Mark all questions</button>
-          <button class="smallbtn" id="dlPNG">Download heat map (PNG)</button>
-          <button class="smallbtn" id="dlPDF">Download heat map (PDF)</button>
+          <button class="primary" id="markAllBtn">Mark questions</button>
+          <button class="smallbtn" id="dlHeatmapPngBtn" type="button" disabled>Download heatmap PNG</button>
         </div>
+
         <p><b>Total score:</b> <span id="totalscore" style="font-weight:700">0</span> / <span id="totalmax" style="font-weight:700">0</span></p>
-        <p><b>Indicative grade:</b> <span id="grade" style="font-weight:700">—</span></p>
+        <p><b>Percentage:</b> <span id="percent" style="font-weight:700">0.0</span>%</p>
 
-        <div id="heatSection">
-          <div id="nextAdvice" style="display:none;margin:1rem 0 .4rem; padding:.65rem .75rem; background:#f8fafc; border:1px solid var(--border); border-radius:.6rem;">
-            <b>What to do next:</b> Take a screenshot of the heat map below, then redo the questions marked
-            <span class="mark-red" style="padding:.1rem .35rem;border-radius:.35rem">Needs work</span> and
-            <span class="mark-orange" style="padding:.1rem .35rem;border-radius:.35rem">Close</span>.
-          </div>
+        <div id="nextAdvice" style="display:none;margin:1rem 0 .4rem; padding:.65rem .75rem; background:#f8fafc; border:1px solid var(--border); border-radius:.6rem;">
+          <b>What to do next:</b> Redo the questions marked
+          <span class="mark-red" style="padding:.1rem .35rem;border-radius:.35rem">Needs work</span> and
+          <span class="mark-orange" style="padding:.1rem .35rem;border-radius:.35rem">Close</span>.
+        </div>
 
-          <h4 style="margin:.9rem 0 .5rem">Topic heat map</h4>
-          <table class="heat">
-            <thead>
-              <tr>
-                <th style="width:70px">Q</th>
-                <th>Topic</th>
-                <th style="width:150px">Marks</th>
-                <th style="width:150px">Status</th>
-                <th style="width:240px">Targeted practice</th>
-              </tr>
-            </thead>
-            <tbody id="heatBody"></tbody>
-          </table>
+        <h4 style="margin:.9rem 0 .5rem">Topic heat map</h4>
+        <table class="heat">
+          <thead>
+            <tr>
+              <th style="width:70px">Q</th>
+              <th>Topic</th>
+              <th style="width:150px">Marks</th>
+              <th style="width:150px">Status</th>
+              <th style="width:240px">Correct answer</th>
+            </tr>
+          </thead>
+          <tbody id="heatBody"></tbody>
+        </table>
+
+        <h4 style="margin:1.1rem 0 .6rem">SMART Targets</h4>
+        <p class="muted">After marking, your personalised SMART Targets will appear below. <b>Copy them to the clipboard</b> and <b>send them to your tutor via Teams</b>.</p>
+        <div id="smartWrap">
+          <p style="margin:.2rem 0 .6rem"><b>Copy this and send it to your tutor via Teams:</b></p>
+          <textarea id="smartBox" readonly></textarea>
+          <button id="copyBtn" type="button" class="primary">Copy to clipboard</button>
         </div>
       </div>
     </div>
@@ -448,8 +505,11 @@
     <h2 id="introTitle">Mixed Topics (Calculator)</h2>
     <p>This practice set covers: accuracy/bounds, unit conversions, estimation, area/volume, proportion, trapezoidal rule, trig, triangle rules, 3D trig and bearings.</p>
     <div class="warn">
-      <b>Timing option:</b> you can sit this to time. If the timer runs out, the paper will <b>auto-mark</b> and <b>lock</b> all answers.
+      <b>Timing option:</b> If the timer runs out, the paper will <b>auto-mark</b> and <b>lock</b> all answers.
       Do not close or refresh the page as all data will be lost.
+    </div>
+    <div class="warn" style="margin-top:.6rem">
+      <b>Fullscreen:</b> This assessment runs in <b>fullscreen</b>. If you exit fullscreen, the paper will be blocked until fullscreen is restored.
     </div>
     <h3>Timing</h3>
     <div class="row" style="margin:.4rem 0 .6rem">
@@ -461,12 +521,12 @@
       <input type="number" id="minutes" min="1" step="1" placeholder="e.g. 40">
     </div>
     <div class="row">
-      <button class="primary" id="startBtn">Start</button>
+      <button class="primary" id="startBtn">Start (Fullscreen)</button>
     </div>
   </div>
 </div>
 
-<!-- FORMULA SHEET MODAL (ONLY requested content) -->
+<!-- FORMULA SHEET MODAL -->
 <div id="fsModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="fsTitle">
   <div class="panel">
     <button id="fsClose" class="primary" type="button" aria-label="Close formula sheet">Close</button>
@@ -586,30 +646,6 @@
           </math>
         </span>
 
-        <p style="margin:.35rem 0 .1rem"><b>Area identities (tan form):</b></p>
-        <span class="mathblock">
-          <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
-            <mtext>Area</mtext><mo>=</mo>
-            <mfrac>
-              <mrow><msup><mi>a</mi><mn>2</mn></msup><mo>+</mo><msup><mi>c</mi><mn>2</mn></msup><mo>−</mo><msup><mi>b</mi><mn>2</mn></msup></mrow>
-              <mn>4</mn>
-            </mfrac>
-            <mtext>&nbsp;tan&nbsp;</mtext><mi>B</mi>
-            <mspace width="1em"/>
-            <mfrac>
-              <mrow><msup><mi>b</mi><mn>2</mn></msup><mo>+</mo><msup><mi>c</mi><mn>2</mn></msup><mo>−</mo><msup><mi>a</mi><mn>2</mn></msup></mrow>
-              <mn>4</mn>
-            </mfrac>
-            <mtext>&nbsp;tan&nbsp;</mtext><mi>A</mi>
-            <mspace width="1em"/>
-            <mfrac>
-              <mrow><msup><mi>a</mi><mn>2</mn></msup><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup><mo>−</mo><msup><mi>c</mi><mn>2</mn></msup></mrow>
-              <mn>4</mn>
-            </mfrac>
-            <mtext>&nbsp;tan&nbsp;</mtext><mi>C</mi>
-          </math>
-        </span>
-
         <p style="margin:.35rem 0 .1rem"><b>Base-height:</b></p>
         <span class="mathblock">
           <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
@@ -625,7 +661,168 @@
   </div>
 </div>
 
+<!-- Fullscreen lock shield -->
+<div id="fsShield" style="display:none;position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.75);color:#fff;align-items:center;justify-content:center;text-align:center;padding:1.5rem;">
+  <div>
+    <div style="font-size:1.25rem;font-weight:800;margin-bottom:.5rem;">🚨😎 Fullscreen required — no cheating!!! 🖥️🔒👀🙅‍♂️</div>
+    <div style="opacity:.9;font-weight:600">Click anywhere to return to fullscreen.</div>
+  </div>
+</div>
+
 <script>
+/* ---------- Anti-copy / anti-highlight (best-effort) ---------- */
+(function(){
+  // right click
+  document.addEventListener('contextmenu', (e)=>{ e.preventDefault(); }, {capture:true});
+
+  // block selection except inputs/textarea
+  document.addEventListener('selectstart', (e)=>{
+    const t = e.target;
+    if(t && (t.tagName==='INPUT' || t.tagName==='TEXTAREA')) return;
+    e.preventDefault();
+  }, {capture:true});
+  document.addEventListener('dragstart', (e)=>{ e.preventDefault(); }, {capture:true});
+
+  /* --- Blank screen overlay (best-effort) --- */
+  let blankEl = null;
+  let blankTimer = null;
+
+  function ensureBlank(){
+    if(blankEl) return blankEl;
+    blankEl = document.createElement('div');
+    blankEl.id = 'blankScreenOverlay';
+    blankEl.style.cssText =
+      'position:fixed;inset:0;z-index:999999;' +
+      'background:#000;display:none;align-items:center;justify-content:center;' +
+      'text-align:center;color:#fff;font-weight:900;font-size:1.25rem;' +
+      'letter-spacing:.02em;user-select:none;-webkit-user-select:none;' +
+      'pointer-events:auto;';
+    // If you want PURE blank, delete the innerHTML line below.
+    blankEl.innerHTML = '<div>🚫 Screen capture blocked</div>';
+    document.body.appendChild(blankEl);
+    return blankEl;
+  }
+
+  function blankScreen(ms=1500){
+    const el = ensureBlank();
+    el.style.display = 'flex';
+    clearTimeout(blankTimer);
+    blankTimer = setTimeout(()=>{ el.style.display = 'none'; }, ms);
+  }
+
+  // prevent left-click drag selection in-page (best-effort)
+  let blockDrag = false;
+  function allowMouseTarget(t){
+    if(!t) return false;
+
+    // allow any interaction inside SMART wrap (so they can select/copy SMART targets)
+    if(t.closest && t.closest('#smartWrap')) return true;
+
+    // allow fullscreen shield click to work
+    if(t.closest && t.closest('#fsShield')) return true;
+
+    // allow standard interactive controls
+    const tag = (t.tagName || '').toUpperCase();
+    if(tag==='INPUT' || tag==='TEXTAREA' || tag==='SELECT' || tag==='OPTION' || tag==='BUTTON' || tag==='A' || tag==='LABEL') return true;
+
+    // allow if inside an interactive element
+    if(t.closest && t.closest('input,textarea,select,button,a,label')) return true;
+
+    // allow contenteditable (not used here, but safe)
+    if(t.isContentEditable) return true;
+
+    return false;
+  }
+
+  document.addEventListener('mousedown', (e)=>{
+    if(e.button !== 0) return; // left-click only
+    const t = e.target;
+    if(allowMouseTarget(t)) return;
+    blockDrag = true;
+    e.preventDefault();
+  }, {capture:true});
+
+  document.addEventListener('mousemove', (e)=>{
+    if(!blockDrag) return;
+    e.preventDefault();
+    // extra: clear any accidental selection
+    try{
+      const sel = window.getSelection && window.getSelection();
+      if(sel && sel.removeAllRanges) sel.removeAllRanges();
+    }catch(err){}
+  }, {capture:true});
+
+  document.addEventListener('mouseup', ()=>{
+    blockDrag = false;
+  }, {capture:true});
+
+  // block Ctrl/Cmd shortcuts (but allow copying SMART targets)
+  document.addEventListener('keydown', (e)=>{
+    const kRaw = (e.key || '');
+    const k = kRaw.toLowerCase();
+    const ctrl = e.ctrlKey || e.metaKey;
+    const inSmart = !!(e.target && e.target.closest && e.target.closest('#smartWrap'));
+
+    // Print Screen (best-effort): BLANK the screen
+    // NOTE: Many browsers do NOT deliver PrtScn to JS. If it doesn't fire, no webpage solution can catch it.
+    if(k==='printscreen' || e.keyCode===44){
+      e.preventDefault();
+      e.stopPropagation();
+      blankScreen(1500);
+      try{ navigator.clipboard.writeText(''); }catch(err){}
+      return;
+    }
+
+    // Try common screenshot combos (best-effort)
+    // Win+Shift+S (snipping), Cmd+Shift+3/4 (mac)
+    if((e.metaKey && e.shiftKey && (k==='s' || k==='3' || k==='4'))){
+      // May not be delivered to the page at all (OS intercept), but if it is, blank.
+      e.preventDefault();
+      e.stopPropagation();
+      blankScreen(1500);
+      return;
+    }
+
+    // Optional test key (D) to verify blank overlay works
+    // IMPORTANT: do NOT block typing inside inputs/textareas
+    if(k==='d'){
+      const t = e.target;
+      const typing = !!(t && (t.tagName==='INPUT' || t.tagName==='TEXTAREA' || t.tagName==='SELECT' || t.isContentEditable));
+      if(!typing){
+        e.preventDefault();
+        blankScreen(800);
+      }
+    }
+
+    // Ctrl+C / Ctrl+V / Ctrl+U
+    if(ctrl && (k==='c' || k==='v' || k==='u')){
+      if(inSmart && k==='c') return; // allow copy inside SMART box
+      e.preventDefault();
+    }
+
+    // Shift+Insert (paste), Ctrl+Insert (copy) - extra
+    if((e.shiftKey && k==='insert') || (ctrl && k==='insert')){
+      if(inSmart && ctrl && k==='insert') return; // allow copy inside SMART box
+      e.preventDefault();
+    }
+  }, {capture:true});
+
+  // block clipboard events (but allow in SMART wrap)
+  document.addEventListener('copy',  (e)=>{
+    const inSmart = !!(e.target && e.target.closest && e.target.closest('#smartWrap'));
+    if(inSmart) return;
+    e.preventDefault();
+  }, {capture:true});
+
+  document.addEventListener('cut',   (e)=>{
+    const inSmart = !!(e.target && e.target.closest && e.target.closest('#smartWrap'));
+    if(inSmart) return;
+    e.preventDefault();
+  }, {capture:true});
+
+  document.addEventListener('paste', (e)=>e.preventDefault(), {capture:true});
+})();
+
 /* ---------- Tabs ---------- */
 const tabs=[...document.querySelectorAll('#tabbar button')];
 const pages=[...document.querySelectorAll('section.page')];
@@ -641,6 +838,52 @@ function showTab(id){
 tabs.forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.target)));
 const last=localStorage.getItem('currentTab_mixed12');
 if(last && document.getElementById(last)){ showTab(last); } else { showTab('q1'); }
+
+/* ---------- Fullscreen lock ---------- */
+let fsLocked = false;
+const fsShield = document.getElementById('fsShield');
+
+function inFullscreen(){
+  return !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
+}
+async function requestFs(){
+  const el = document.documentElement;
+  const fn = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+  if(!fn) return false;
+  try{
+    const ret = fn.call(el);
+    if(ret && typeof ret.then === 'function') await ret;
+    return true;
+  }catch(e){
+    return false;
+  }
+}
+function updateFsShield(){
+  if(!fsShield) return;
+  fsShield.style.display = (fsLocked && !inFullscreen()) ? 'flex' : 'none';
+}
+if(fsShield){
+  fsShield.addEventListener('click', async ()=>{
+    if(!fsLocked) return;
+    await requestFs(); // click = user gesture
+    updateFsShield();
+  });
+}
+document.addEventListener('fullscreenchange', updateFsShield);
+document.addEventListener('webkitfullscreenchange', updateFsShield);
+document.addEventListener('msfullscreenchange', updateFsShield);
+
+// Best-effort: try to block Esc while locked (some browsers still allow Esc)
+document.addEventListener('keydown', (e)=>{
+  if(!fsLocked) return;
+  const k = (e.key || '').toLowerCase();
+  if(inFullscreen() && k==='escape'){
+    e.preventDefault();
+    e.stopPropagation();
+  }
+}, {capture:true});
+
+updateFsShield();
 
 /* ---------- Intro modal & timer (locks on expiry) ---------- */
 const introModal=document.getElementById('introModal');
@@ -664,14 +907,22 @@ function startTimer(minutes){
   updateTimer();
   countdown = setInterval(updateTimer, 250);
 }
+
 function lockPaper(){
-  document.querySelectorAll('input,select,textarea').forEach(el=>{ el.disabled=true; });
+  // lock all answer inputs EXCEPT smartBox (so they can select/copy)
+  document.querySelectorAll('input,select,textarea').forEach(el=>{
+    if(el.id==='smartBox') return;
+    el.disabled=true;
+  });
+
+  // lock buttons EXCEPT tabs + formula buttons + copy button
   document.querySelectorAll('button').forEach(btn=>{
     const inTabs = !!btn.closest('#tabbar');
-    const allow = inTabs || btn.id==='dlPNG' || btn.id==='dlPDF' || btn.classList.contains('fs-open') || btn.id==='fsClose';
+    const allow = inTabs || btn.classList.contains('fs-open') || btn.id==='fsClose' || btn.id==='copyBtn' || btn.id==='dlHeatmapPngBtn';
     if(!allow) btn.disabled=true;
   });
 }
+
 function updateTimer(){
   const remain = Math.max(0, Math.floor((endAt - Date.now())/1000));
   if(remain>0){
@@ -684,12 +935,19 @@ function updateTimer(){
     timerPill.textContent = '⏱ Time up — results ready';
     if(!autoMarked){
       autoMarked=true;
-      lockPaper();
-      doMarkAll();
+      doMarkAll(); // doMarkAll will lock + show results
     }
   }
 }
+
 startBtn.addEventListener('click',()=>{
+  // Fullscreen on start (user gesture)
+  fsLocked = true;
+  requestFs().then(ok=>{
+    if(!ok) fsLocked = false;
+    updateFsShield();
+  });
+
   if(optTimer.checked){
     const mins = parseInt(document.getElementById('minutes').value,10);
     if(!Number.isFinite(mins) || mins<=0){
@@ -715,70 +973,68 @@ const asNum=v=>{
   const n=parseFloat(cleaned);
   return Number.isFinite(n)?n:NaN;
 };
-/* +/-2 steps tolerance (e.g. 2dp -> step 0.01 -> tol 0.02) */
+
+/* +/-2 steps tolerance with 0.01 increments (i.e. accept within ±0.02 of the correct answer) */
 function tolSteps(v, t, step, steps=2){
   const n=asNum(v);
   if(!Number.isFinite(n)) return false;
   const tol = steps*step + 1e-12;
   return Math.abs(n - t) <= tol;
 }
-function tolDP(v, t, dp, steps=2){
-  const step = Math.pow(10, -dp);
-  return tolSteps(v, t, step, steps);
-}
+function tol01(v, t){ return tolSteps(v, t, 0.01, 2); }
 
-/* ---------- Marking ---------- */
+/* ---------- Marking (ALL questions use tol01) ---------- */
 function mark_q1(){
   let m=0;
-  if(tolDP($('q1high').value,54.96,2,2)) m+=2;
-  if(tolDP($('q1low').value,51.54,2,2)) m+=2;
+  if(tol01($('q1high').value,54.96)) m+=2;
+  if(tol01($('q1low').value,51.54)) m+=2;
   return m;
 }
 function mark_q2(){
   let m=0;
-  if(tolDP($('q2a').value,0.459018,6,2)) m+=2;
-  if(asNum($('q2b').value)===110400) m+=2;
-  if(tolDP($('q2c').value,967.74,2,2)) m+=2;
+  if(tol01($('q2a').value,0.459018)) m+=2;
+  if(tol01($('q2b').value,110400)) m+=2;
+  if(tol01($('q2c').value,967.74)) m+=2;
   return m;
 }
-function mark_q3(){ return tolDP($('q3a').value,29.36,2,2) ? 3 : 0; }
+function mark_q3(){ return tol01($('q3a').value,29.36) ? 3 : 0; }
 function mark_q4(){
   let m=0;
-  if(asNum($('q4a').value)===2038) m+=1;
-  if(tolDP($('q4b').value,1.19,2,2)) m+=3;
+  if(tol01($('q4a').value,2038)) m+=1;
+  if(tol01($('q4b').value,1.19)) m+=3;
   return m;
 }
-function mark_q5(){ return tolDP($('q5a').value,4.04,2,2) ? 4 : 0; }
-function mark_q6(){ return tolDP($('q6a').value,331.18,2,2) ? 4 : 0; }
+function mark_q5(){ return tol01($('q5a').value,4.04) ? 4 : 0; }
+function mark_q6(){ return tol01($('q6a').value,331.18) ? 4 : 0; }
 function mark_q7(){
   let m=0;
-  if(asNum($('q7h').value)===3) m+=1;
-  if(tolDP($('q7a').value,24.74,2,2)) m+=4;
+  if(tol01($('q7h').value,3)) m+=1;
+  if(tol01($('q7a').value,24.74)) m+=4;
   return m;
 }
 function mark_q8(){
   let m=0;
-  if(tolDP($('q8len').value,4.78,2,2)) m+=2;
-  if(tolDP($('q8ang').value,43,0,2)) m+=2; // nearest degree -> step 1, +/-2
+  if(tol01($('q8len').value,4.78)) m+=2;
+  if(tol01($('q8ang').value,43)) m+=2;
   return m;
 }
 function mark_q9(){
   let m=0;
-  if(tolDP($('q9a').value,50.05,2,2)) m+=2;
-  if(tolDP($('q9b').value,20.78,2,2)) m+=2;
+  if(tol01($('q9a').value,50.05)) m+=2;
+  if(tol01($('q9b').value,20.78)) m+=2;
   return m;
 }
-function mark_q10(){ return tolDP($('q10a').value,7.01,2,2) ? 4 : 0; }
-function mark_q11(){ return tolDP($('q11a').value,124,0,2) ? 4 : 0; }
+function mark_q10(){ return tol01($('q10a').value,7.01) ? 4 : 0; }
+function mark_q11(){ return tol01($('q11a').value,124) ? 4 : 0; }
 function mark_q12(){
   let m=0;
-  if(tolDP($('q12a').value,16.6,1,2)) m+=2;
-  if(tolDP($('q12b').value,115.0,1,2)) m+=2;
-  if(tolDP($('q12c').value,295.0,1,2)) m+=2;
+  if(tol01($('q12a').value,16.6)) m+=2;
+  if(tol01($('q12b').value,115.0)) m+=2;
+  if(tol01($('q12c').value,295.0)) m+=2;
   return m;
 }
 
-/* ---------- Heat map + totals ---------- */
+/* ---------- Heat map + totals (NO GRADES) ---------- */
 const qMax=[4,6,3,4,4,4,5,4,4,4,4,6];
 const qTopics=[
   'Accuracy & bounds — Stress range (σ = F/A)',
@@ -789,29 +1045,29 @@ const qTopics=[
   'Volume — Cone (π = 3.142)',
   'Trapezoidal rule — Area from depth readings',
   'Trigonometry — Right triangle length & angle',
-  'Triangle rules — Find A and a',
+  'Oblique triangles — Find A and a',
   'Triangle area — given three sides',
   '3D trigonometry — Pyramid angle DEB',
   'Bearings — Distance + bearings both ways'
 ];
-const practice=[ 'AB-1', 'UC-1', 'EST-1', 'AREA-ANN', 'PROP-1', 'VOL-CONE', 'TRAP-1', 'TRIG-1', 'TRI-1', 'TRI-AREA', '3D-1', 'BEAR-1' ];
+const correctAnswers=[
+  'Highest 54.96 MPa; Lowest 51.54 MPa',
+  'a) 0.459018 m³; b) 110400 mm²; c) 967.74 mm²',
+  '29.36 km/h',
+  'a) 2038 mm; b) 1.19 m²',
+  '4.04 h',
+  '331.18 m³',
+  'a) h = 3 m; b) 24.74 m²',
+  'Strut 4.78 m; θ = 43°',
+  'A = 50.05°; a = 20.78 m',
+  '7.01 mi²',
+  '124°',
+  'a) 16.6 km; b) 115.0°; c) 295.0°'
+];
 
 const MAX = qMax.reduce((a,b)=>a+b,0);
 document.getElementById('totalmax').textContent=MAX;
 
-function grade_from(raw,max){
-  const p=raw/max;
-  if(p>=0.85) return "9";
-  if(p>=0.78) return "8";
-  if(p>=0.71) return "7";
-  if(p>=0.64) return "6";
-  if(p>=0.56) return "5";
-  if(p>=0.48) return "4";
-  if(p>=0.40) return "3";
-  if(p>=0.32) return "2";
-  if(p>=0.24) return "1";
-  return "U";
-}
 function colourClass(score, max){
   if(max>=6){ if(score>=max-1) return 'mark-green'; if(score>=Math.ceil(max/2)) return 'mark-orange'; return 'mark-red'; }
   if(max===5){ if(score>=4) return 'mark-green'; if(score>=3) return 'mark-orange'; return 'mark-red'; }
@@ -820,20 +1076,126 @@ function colourClass(score, max){
   return (score/max)>=0.8?'mark-green':(score/max)>=0.5?'mark-orange':'mark-red';
 }
 function statusText(cls){ return cls==='mark-green'?'Secure':cls==='mark-orange'?'Close':'Needs work'; }
+function tabPerfClass(score,max){
+  const cls = colourClass(score,max);
+  return cls==='mark-green' ? 'good' : cls==='mark-orange' ? 'mid' : 'bad';
+}
 
 function renderHeatmap(scores){
   const body=document.getElementById('heatBody'); body.innerHTML='';
   scores.forEach((m,i)=>{
     const tr=document.createElement('tr');
     const th=document.createElement('th'); th.textContent=`Q${i+1}`; tr.appendChild(th);
+
     const tdTopic=document.createElement('td'); tdTopic.textContent=qTopics[i]; tr.appendChild(tdTopic);
+
     const tdMarks=document.createElement('td'); tdMarks.textContent=`${m} / ${qMax[i]}`; tr.appendChild(tdMarks);
+
     const tdStatus=document.createElement('td'); tdStatus.className='status';
     const cls=colourClass(m,qMax[i]); tdStatus.classList.add(cls);
     tdStatus.textContent=statusText(cls); tr.appendChild(tdStatus);
-    const tdP=document.createElement('td'); tdP.textContent=practice[i]||'—'; tr.appendChild(tdP);
+
+    const tdAns=document.createElement('td');
+    tdAns.textContent=correctAnswers[i] || '—';
+    tr.appendChild(tdAns);
+
     body.appendChild(tr);
   });
+}
+
+/* ---------- SMART Targets generation ---------- */
+function buildSmartText(scores,total){
+  const lines=[];
+  const pct=((total/MAX)*100).toFixed(1);
+
+  lines.push("My mixed topics assessment performance is:");
+  lines.push(`Score: ${total} / ${MAX}`);
+  lines.push(`Percentage: ${pct}%`);
+  lines.push("");
+  lines.push("ACTION: Copy these targets to your clipboard and send them to your tutor via Teams.");
+  lines.push("");
+  lines.push("Based on my performance, my SMART targets are:");
+  lines.push("");
+
+  let any=false;
+  for(let i=0;i<scores.length;i++){
+    if(scores[i] >= qMax[i]) continue;
+    any=true;
+    const cls = colourClass(scores[i], qMax[i]);
+    const status = statusText(cls);
+    lines.push(`• Q${i+1} — ${qTopics[i]} — ${status} (${scores[i]}/${qMax[i]}).`);
+  }
+  if(!any){
+    lines.push("• Full marks — keep it secure by doing 1 mixed question from each topic next week.");
+  }
+  return lines.join("\n");
+}
+
+/* ---------- Heatmap PNG download ---------- */
+async function downloadHeatmapPNG(){
+  const table = document.querySelector('table.heat');
+  if(!table) return;
+
+  const w = Math.max(1, table.scrollWidth || table.offsetWidth || Math.round(table.getBoundingClientRect().width));
+  const h = Math.max(1, table.scrollHeight || table.offsetHeight || Math.round(table.getBoundingClientRect().height));
+
+  const clone = table.cloneNode(true);
+  clone.style.width = w + 'px';
+
+  const exportCSS = `
+    *{box-sizing:border-box}
+    body{margin:0;background:#fff;color:#0f172a;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,"Helvetica Neue",Arial,"Noto Sans",sans-serif}
+    table{border-collapse:collapse;width:100%}
+    th,td{border:1px solid #e5e7eb;padding:.5rem .55rem;text-align:left;vertical-align:middle}
+    th{background:#f3f4f6}
+    .heat th{background:#f8fafc}
+    .heat td.status{font-weight:700;text-align:center}
+    .mark-red{background:#fee2e2;color:#7f1d1d}
+    .mark-orange{background:#ffedd5;color:#7c2d12}
+    .mark-green{background:#dcfce7;color:#065f46}
+  `;
+
+  const html = `<div xmlns="http://www.w3.org/1999/xhtml"><style>${exportCSS}</style>${clone.outerHTML}</div>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">
+    <foreignObject width="100%" height="100%">${html}</foreignObject>
+  </svg>`;
+
+  const svgBlob = new Blob([svg], {type:'image/svg+xml;charset=utf-8'});
+  const url = URL.createObjectURL(svgBlob);
+
+  const img = new Image();
+  img.onload = ()=>{
+    const scale = Math.max(1, Math.ceil(window.devicePixelRatio || 1));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.ceil(w * scale);
+    canvas.height = Math.ceil(h * scale);
+
+    const ctx = canvas.getContext('2d');
+    ctx.scale(scale, scale);
+    ctx.drawImage(img, 0, 0);
+
+    URL.revokeObjectURL(url);
+
+    canvas.toBlob((blob)=>{
+      if(!blob){
+        console.warn('PNG export failed.');
+        return;
+      }
+      const a = document.createElement('a');
+      const pngUrl = URL.createObjectURL(blob);
+      a.href = pngUrl;
+      a.download = 'topic-heatmap.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(()=>URL.revokeObjectURL(pngUrl), 2000);
+    }, 'image/png');
+  };
+  img.onerror = ()=>{
+    URL.revokeObjectURL(url);
+    console.warn('PNG export is not supported in this browser.');
+  };
+  img.src = url;
 }
 
 /* Mark-all */
@@ -844,15 +1206,49 @@ function doMarkAll(){
   ];
   const total=scores.reduce((a,b)=>a+b,0);
   $('totalscore').textContent=total;
-  $('grade').textContent=grade_from(total,MAX);
+  $('percent').textContent=((total/MAX)*100).toFixed(1);
+
   renderHeatmap(scores);
 
+  // colour tabs like your example
+  for(let i=0;i<12;i++){
+    const tab = tabs.find(t => t.dataset.target===`q${i+1}`);
+    if(!tab) continue;
+    tab.classList.remove('good','mid','bad');
+    tab.classList.add(tabPerfClass(scores[i], qMax[i]));
+  }
+
+  // SMART Targets box
+  $('smartBox').value = buildSmartText(scores, total);
+  $('smartWrap').style.display='block';
+
   lockPaper();
-  const btn=$('markAllBtn'); btn.disabled=true; btn.textContent='Marked';
+  const btn=$('markAllBtn'); btn.disabled=true; btn.textContent='Marked & locked';
+  const dl=$('dlHeatmapPngBtn'); if(dl) dl.disabled=false;
   $('nextAdvice').style.display='block';
   showTab('results');
 }
 $('markAllBtn').addEventListener('click', doMarkAll);
+$('dlHeatmapPngBtn').addEventListener('click', downloadHeatmapPNG);
+
+/* Copy button */
+$('copyBtn').addEventListener('click', async ()=>{
+  const text = $('smartBox').value;
+  const btn = $('copyBtn');
+  try{
+    await navigator.clipboard.writeText(text);
+    btn.textContent='Copied ✓';
+    setTimeout(()=>{ btn.textContent='Copy to clipboard'; },1200);
+  }catch(e){
+    // fallback (needs copy event allowed, which we did inside #smartWrap)
+    const box=$('smartBox');
+    box.focus();
+    box.select();
+    try{ document.execCommand('copy'); }catch(err){}
+    btn.textContent='Copied ✓';
+    setTimeout(()=>{ btn.textContent='Copy to clipboard'; },1200);
+  }
+});
 
 /* ---------- Formula sheet open/close ---------- */
 (function(){
@@ -863,42 +1259,6 @@ $('markAllBtn').addEventListener('click', doMarkAll);
   $('fsClose').addEventListener('click', closeFS);
   document.addEventListener('keydown', e=>{ if(e.key==='Escape' && fsModal.style.display==='flex') closeFS(); });
 })();
-
-/* ---------- Heat map downloads (PNG / PDF) ---------- */
-function captureHeatSection(){
-  const el = document.getElementById('heatSection');
-  if(typeof html2canvas!=='function'){ alert('Download library not loaded yet. Try again in a moment.'); return Promise.reject(); }
-  return html2canvas(el, {backgroundColor:'#ffffff', scale:2, useCORS:true});
-}
-$('dlPNG').addEventListener('click', ()=>{
-  captureHeatSection().then(canvas=>{
-    canvas.toBlob(blob=>{
-      const url=URL.createObjectURL(blob);
-      const a=document.createElement('a');
-      a.href=url; a.download='heatmap.png';
-      document.body.appendChild(a); a.click();
-      setTimeout(()=>{URL.revokeObjectURL(url); a.remove();}, 500);
-    });
-  }).catch(()=>{});
-});
-$('dlPDF').addEventListener('click', ()=>{
-  captureHeatSection().then(canvas=>{
-    if(!window.jspdf?.jsPDF){ alert('PDF library not loaded yet. Try again in a moment.'); return; }
-    const imgData = canvas.toDataURL('image/png');
-    const { jsPDF } = window.jspdf;
-    const pdf = new jsPDF({orientation:'p', unit:'pt', format:'a4'});
-    const pageW = pdf.internal.pageSize.getWidth();
-    const margin = 24;
-    const imgW = pageW - margin*2;
-    const imgH = canvas.height * (imgW / canvas.width);
-    pdf.addImage(imgData, 'PNG', margin, margin, imgW, imgH, undefined, 'FAST');
-    pdf.save('heatmap.pdf');
-  }).catch(()=>{});
-});
 </script>
-
-<!-- libs for PNG/PDF capture -->
-<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
 </body>
 </html>
