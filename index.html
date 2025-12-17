@@ -1136,66 +1136,264 @@ async function downloadHeatmapPNG(){
   const table = document.querySelector('table.heat');
   if(!table) return;
 
-  const w = Math.max(1, table.scrollWidth || table.offsetWidth || Math.round(table.getBoundingClientRect().width));
-  const h = Math.max(1, table.scrollHeight || table.offsetHeight || Math.round(table.getBoundingClientRect().height));
+  // Robust PNG export: draw the *actual rendered table* onto a canvas (no SVG/foreignObject).
+  // This avoids the common "blank image / nothing downloads" failures on some browsers.
+  try{
+    const tableRect = table.getBoundingClientRect();
+    const w = Math.max(1, Math.ceil(tableRect.width));
+    const h = Math.max(1, Math.ceil(tableRect.height));
+    const dpr = Math.max(1, Math.ceil(window.devicePixelRatio || 1));
 
-  const clone = table.cloneNode(true);
-  clone.style.width = w + 'px';
-
-  const exportCSS = `
-    *{box-sizing:border-box}
-    body{margin:0;background:#fff;color:#0f172a;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,"Helvetica Neue",Arial,"Noto Sans",sans-serif}
-    table{border-collapse:collapse;width:100%}
-    th,td{border:1px solid #e5e7eb;padding:.5rem .55rem;text-align:left;vertical-align:middle}
-    th{background:#f3f4f6}
-    .heat th{background:#f8fafc}
-    .heat td.status{font-weight:700;text-align:center}
-    .mark-red{background:#fee2e2;color:#7f1d1d}
-    .mark-orange{background:#ffedd5;color:#7c2d12}
-    .mark-green{background:#dcfce7;color:#065f46}
-  `;
-
-  const html = `<div xmlns="http://www.w3.org/1999/xhtml"><style>${exportCSS}</style>${clone.outerHTML}</div>`;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">
-    <foreignObject width="100%" height="100%">${html}</foreignObject>
-  </svg>`;
-
-  const svgBlob = new Blob([svg], {type:'image/svg+xml;charset=utf-8'});
-  const url = URL.createObjectURL(svgBlob);
-
-  const img = new Image();
-  img.onload = ()=>{
-    const scale = Math.max(1, Math.ceil(window.devicePixelRatio || 1));
     const canvas = document.createElement('canvas');
-    canvas.width = Math.ceil(w * scale);
-    canvas.height = Math.ceil(h * scale);
-
+    canvas.width = Math.ceil(w * dpr);
+    canvas.height = Math.ceil(h * dpr);
     const ctx = canvas.getContext('2d');
-    ctx.scale(scale, scale);
-    ctx.drawImage(img, 0, 0);
 
-    URL.revokeObjectURL(url);
+    ctx.scale(dpr, dpr);
 
-    canvas.toBlob((blob)=>{
-      if(!blob){
-        console.warn('PNG export failed.');
-        return;
+    // White background
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0,0,w,h);
+
+    const cells = [...table.querySelectorAll('th,td')].map(cell=>{
+      const r = cell.getBoundingClientRect();
+      const cs = getComputedStyle(cell);
+      return {
+        el: cell,
+        cs,
+        x: r.left - tableRect.left,
+        y: r.top  - tableRect.top,
+        w: r.width,
+        h: r.height,
+        text: (cell.innerText || cell.textContent || '').replace(/\r/g,'').trim()
+      };
+    });
+
+    const px = (v)=> {
+      const n = parseFloat(v);
+      return Number.isFinite(n) ? n : 0;
+    };
+
+    function wrapLines(text, maxWidth, ctx){
+      const out = [];
+      const paras = String(text || '').split('\n');
+      for(const para of paras){
+        const words = para.split(/\s+/).filter(Boolean);
+        let line = '';
+        for(const word of words){
+          const test = line ? (line + ' ' + word) : word;
+          if(ctx.measureText(test).width <= maxWidth){
+            line = test;
+            continue;
+          }
+          if(line) out.push(line);
+
+          // If single word is too long, split it.
+          if(ctx.measureText(word).width > maxWidth){
+            let chunk = '';
+            for(const ch of word){
+              const t = chunk + ch;
+              if(ctx.measureText(t).width <= maxWidth){
+                chunk = t;
+              }else{
+                if(chunk) out.push(chunk);
+                chunk = ch;
+              }
+            }
+            line = chunk;
+          }else{
+            line = word;
+          }
+        }
+        if(line) out.push(line);
       }
+      return out;
+    }
+
+    // 1) Draw cell backgrounds
+    for(const c of cells){
+      const bg = c.cs.backgroundColor;
+      if(bg && bg !== 'transparent' && bg !== 'rgba(0, 0, 0, 0)'){
+        ctx.fillStyle = bg;
+        ctx.fillRect(c.x, c.y, c.w, c.h);
+      }
+    }
+
+    // 2) Draw borders (collapsed borders: drawing per-cell is fine)
+    for(const c of cells){
+      const bw = Math.max(1, px(c.cs.borderTopWidth));
+      const bc = c.cs.borderTopColor || '#e5e7eb';
+      ctx.strokeStyle = bc;
+      ctx.lineWidth = bw;
+
+      // Align strokes to the pixel grid for crispness
+      const x = c.x + bw/2;
+      const y = c.y + bw/2;
+      const ww = Math.max(0, c.w - bw);
+      const hh = Math.max(0, c.h - bw);
+      ctx.strokeRect(x, y, ww, hh);
+    }
+
+    // 3) Draw text (with wrapping + clipping)
+    for(const c of cells){
+      const cs = c.cs;
+      const text = c.text;
+      if(!text) continue;
+
+      const padL = px(cs.paddingLeft);
+      const padR = px(cs.paddingRight);
+      const padT = px(cs.paddingTop);
+      const padB = px(cs.paddingBottom);
+
+      const innerX = c.x + padL;
+      const innerY = c.y + padT;
+      const innerW = Math.max(0, c.w - padL - padR);
+      const innerH = Math.max(0, c.h - padT - padB);
+
+      const fontSize = px(cs.fontSize) || 16;
+      const fontFamily = cs.fontFamily || 'system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,"Helvetica Neue",Arial,"Noto Sans",sans-serif';
+      const fontWeight = cs.fontWeight || '400';
+      const fontStyle = cs.fontStyle || 'normal';
+      const fontVariant = cs.fontVariant || 'normal';
+      ctx.font = `${fontStyle} ${fontVariant} ${fontWeight} ${fontSize}px ${fontFamily}`;
+      ctx.fillStyle = cs.color || '#0f172a';
+
+      const align = (cs.textAlign || 'left').toLowerCase();
+      ctx.textAlign = (align==='right' || align==='end') ? 'right' : (align==='center') ? 'center' : 'left';
+
+      // Wrap
+      const lines = wrapLines(text, innerW, ctx);
+      const lineH = fontSize * 1.25;
+      let maxLines = Math.floor(innerH / lineH);
+      if(!Number.isFinite(maxLines) || maxLines <= 0) maxLines = 1;
+      const drawLines = lines.slice(0, maxLines);
+
+      // Vertical alignment (best-effort)
+      const vAlign = (cs.verticalAlign || 'middle').toLowerCase();
+      const textBlockH = drawLines.length * lineH;
+      let startY = innerY;
+      if(vAlign === 'middle'){
+        startY = innerY + Math.max(0, (innerH - textBlockH)/2);
+      }else if(vAlign === 'bottom'){
+        startY = innerY + Math.max(0, (innerH - textBlockH));
+      }
+
+      // X position
+      let x = innerX;
+      if(ctx.textAlign === 'center') x = innerX + innerW/2;
+      if(ctx.textAlign === 'right')  x = innerX + innerW;
+
+      // Clip to cell content box
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(innerX, innerY, innerW, innerH);
+      ctx.clip();
+
+      ctx.textBaseline = 'top';
+      for(let i=0;i<drawLines.length;i++){
+        ctx.fillText(drawLines[i], x, startY + i*lineH);
+      }
+
+      ctx.restore();
+    }
+
+    // Download
+    const finish = (blobOrDataUrl)=>{
       const a = document.createElement('a');
-      const pngUrl = URL.createObjectURL(blob);
-      a.href = pngUrl;
-      a.download = 'topic-heatmap.png';
       document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(()=>URL.revokeObjectURL(pngUrl), 2000);
-    }, 'image/png');
-  };
-  img.onerror = ()=>{
-    URL.revokeObjectURL(url);
-    console.warn('PNG export is not supported in this browser.');
-  };
-  img.src = url;
+      if(blobOrDataUrl instanceof Blob){
+        const pngUrl = URL.createObjectURL(blobOrDataUrl);
+        a.href = pngUrl;
+        a.download = 'topic-heatmap.png';
+        a.click();
+        a.remove();
+        setTimeout(()=>URL.revokeObjectURL(pngUrl), 2000);
+      }else{
+        a.href = blobOrDataUrl;
+        a.download = 'topic-heatmap.png';
+        a.click();
+        a.remove();
+      }
+    };
+
+    if(canvas.toBlob){
+      canvas.toBlob((blob)=>{
+        if(!blob){
+          // Fallback
+          finish(canvas.toDataURL('image/png'));
+          return;
+        }
+        finish(blob);
+      }, 'image/png');
+    }else{
+      finish(canvas.toDataURL('image/png'));
+    }
+
+  }catch(err){
+    console.warn('PNG export failed (canvas path).', err);
+
+    // Last-resort fallback: keep your original SVG/foreignObject approach if canvas drawing fails.
+    const w = Math.max(1, table.scrollWidth || table.offsetWidth || Math.round(table.getBoundingClientRect().width));
+    const h = Math.max(1, table.scrollHeight || table.offsetHeight || Math.round(table.getBoundingClientRect().height));
+
+    const clone = table.cloneNode(true);
+    clone.style.width = w + 'px';
+
+    const exportCSS = `
+      *{box-sizing:border-box}
+      body{margin:0;background:#fff;color:#0f172a;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,"Helvetica Neue",Arial,"Noto Sans",sans-serif}
+      table{border-collapse:collapse;width:100%}
+      th,td{border:1px solid #e5e7eb;padding:.5rem .55rem;text-align:left;vertical-align:middle}
+      th{background:#f3f4f6}
+      .heat th{background:#f8fafc}
+      .heat td.status{font-weight:700;text-align:center}
+      .mark-red{background:#fee2e2;color:#7f1d1d}
+      .mark-orange{background:#ffedd5;color:#7c2d12}
+      .mark-green{background:#dcfce7;color:#065f46}
+    `;
+
+    const html = `<div xmlns="http://www.w3.org/1999/xhtml"><style>${exportCSS}</style>${clone.outerHTML}</div>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">
+      <foreignObject width="100%" height="100%">${html}</foreignObject>
+    </svg>`;
+
+    const svgBlob = new Blob([svg], {type:'image/svg+xml;charset=utf-8'});
+    const url = URL.createObjectURL(svgBlob);
+
+    const img = new Image();
+    img.onload = ()=>{
+      const scale = Math.max(1, Math.ceil(window.devicePixelRatio || 1));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.ceil(w * scale);
+      canvas.height = Math.ceil(h * scale);
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(scale, scale);
+      ctx.drawImage(img, 0, 0);
+
+      URL.revokeObjectURL(url);
+
+      canvas.toBlob((blob)=>{
+        if(!blob){
+          console.warn('PNG export failed.');
+          return;
+        }
+        const a = document.createElement('a');
+        const pngUrl = URL.createObjectURL(blob);
+        a.href = pngUrl;
+        a.download = 'topic-heatmap.png';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(()=>URL.revokeObjectURL(pngUrl), 2000);
+      }, 'image/png');
+    };
+    img.onerror = ()=>{
+      URL.revokeObjectURL(url);
+      console.warn('PNG export is not supported in this browser.');
+    };
+    img.src = url;
+  }
 }
 
 /* Mark-all */
